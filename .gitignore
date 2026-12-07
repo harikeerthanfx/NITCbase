@@ -1,0 +1,16 @@
+# Compiled binaries
+mynitcbase/nitcbase
+mynitcbase/nitcbase-debug
+XFS_Interface/xfs-interface
+
+# Build files
+mynitcbase/build/
+
+# Object files
+*.o
+
+# Generated simulated disk
+Disk/disk
+
+# Generated output files
+Files/Output_Files/*
