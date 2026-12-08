@@ -21,4 +21,4 @@ $(BUILD_DIR)/%.o: %.cpp $(HEADERS)
 	g++ $(CFLAGS) -o $@ -c $<
 
 clean:
-	rm -rf $(BUILD_DIR)/*
+	rm -rf $(BUILD_DIR)/* nitcbase nitcbase-debug
