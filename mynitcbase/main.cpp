@@ -19,27 +19,44 @@ int main(int argc, char *argv[]) {
   relCatBuffer.getHeader(&relCatHeader);
   attrCatBuffer.getHeader(&attrCatHeader);
 
-  for (/* i = 0 to total relation count */int i = 0; i < relCatHeader.numEntries; i++) {
+  //attrCatSlotIndex stores the index of the current slot
+  for (int i = 0; i < relCatHeader.numEntries; i++) {
 
     Attribute relCatRecord[RELCAT_NO_ATTRS]; // will store the record from the relation catalog
 
     relCatBuffer.getRecord(relCatRecord, i);
     printf("Relation: %s\n", relCatRecord[RELCAT_REL_NAME_INDEX].sVal);
-
-    for (/* j = 0 to number of entries in the attribute catalog */int j = 0; j < attrCatHeader.numEntries; j++) {
-
-      // declare attrCatRecord and load the attribute catalog entry into it
-      Attribute attrCatRecord[ATTRCAT_NO_ATTRS];
-      attrCatBuffer.getRecord(attrCatRecord, j);
-
-      if (/* attribute catalog entry corresponds to the current relation */strcmp(relCatRecord[0].sVal ,attrCatRecord[0].sVal) == 0) { 
-        //can write RELCAT_REL_NAME_INDEX instead of '0' in the relCatRecord[0].sVal similar for the  ATTRCAT_REL_NAME_INDEX
-        const char *attrType = attrCatRecord[ATTRCAT_ATTR_TYPE_INDEX].nVal == NUMBER ? "NUM" : "STR";
-        printf("  %s: %s\n", /* get the attribute name */attrCatRecord[1].sVal, attrType);
+    
+    while(true){
+      for (int j = 0; j < attrCatHeader.numEntries; j++) {
+        
+        // declare attrCatRecord and load the attribute catalog entry into it
+        Attribute attrCatRecord[ATTRCAT_NO_ATTRS];
+        attrCatBuffer.getRecord(attrCatRecord, j);
+        
+        if (strcmp(relCatRecord[RELCAT_REL_NAME_INDEX].sVal ,attrCatRecord[ATTRCAT_REL_NAME_INDEX].sVal) == 0) { 
+          //can write RELCAT_REL_NAME_INDEX instead of '0' in the relCatRecord[0].sVal similar for the  ATTRCAT_REL_NAME_INDEX
+          const char *attrType = attrCatRecord[ATTRCAT_ATTR_TYPE_INDEX].nVal == NUMBER ? "NUM" : "STR";
+          printf("  %s: %s\n", attrCatRecord[ATTRCAT_ATTR_NAME_INDEX].sVal, attrType);
+        }
       }
-    }
+
+      // once all the slots are traversed, we update the block number
+      // of the attrCatBuffer to the next block, and then attrCatHeader
+      // is updated to the header of next block
+
+      if (attrCatHeader.rblock != -1){   // this if condition is implemented by me for the first run only
+        attrCatBuffer = RecBuffer (attrCatHeader.rblock);
+        attrCatBuffer.getHeader(&attrCatHeader);
+      }else{
+        break;
+      }
+    }  
+  
+    attrCatBuffer = RecBuffer(ATTRCAT_BLOCK);
+    attrCatBuffer.getHeader(&attrCatHeader);
+
     printf("\n");
   }
-
   return 0;
 }
