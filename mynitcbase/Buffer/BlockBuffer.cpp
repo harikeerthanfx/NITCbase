@@ -56,3 +56,23 @@ int RecBuffer::getRecord(union Attribute *rec, int slotNum) {
 
   return SUCCESS;
 }
+
+int RecBuffer::setRecord(union Attribute *rec, int slotNum){
+  struct HeadInfo head;
+  this->getHeader(&head);
+
+  int attrCount = head.numAttrs;
+  int slotCount = head.numSlots;
+
+  unsigned char buffer_3[BLOCK_SIZE];
+  Disk::readBlock(buffer_3,this->blockNum);
+
+  int recordSize = attrCount * ATTR_SIZE;
+  unsigned char *slotPointer = buffer_3 + HEADER_SIZE + slotCount + (recordSize * slotNum);
+
+  memcpy(slotPointer, rec, recordSize);
+
+  Disk::writeBlock(buffer_3, this->blockNum);
+
+  return SUCCESS;
+}
